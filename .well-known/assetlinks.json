@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sunzi.stagewatch",
+      "sha256_cert_fingerprints": [
+        "AD:9E:C5:0B:28:3E:C8:88:41:FA:FA:C2:40:04:75:B8:E6:BD:A7:24:88:68:52:D4:5C:78:B3:01:4C:CD:B7:B7"
+      ]
+    }
+  }
+]

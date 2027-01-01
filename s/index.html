@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>무대인사 알리미</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#F2F4F6;color:#191F28;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:28px 22px}
+h1{margin:0;font-size:22px;line-height:1.4}
+p{margin:6px 0 0;color:#4E5968}
+.cast{color:#1B64DA;font-weight:600}
+a{display:block;text-align:center;text-decoration:none;border-radius:16px;padding:15px;font-weight:700;margin-top:10px}
+#app{background:#1B64DA;color:#fff;margin-top:24px}
+#site{background:#E8F3FF;color:#1B64DA}
+.tip{font-size:14px;margin-top:18px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="when">회차를 읽는 중이에요</h1>
+<p id="movie"></p>
+<p id="cast" class="cast"></p>
+<a id="app" hidden>앱에서 좌석 보기</a>
+<a id="site" rel="noreferrer" hidden>극장 사이트 열기</a>
+<p id="tip" class="tip"></p>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var code = location.hash.slice(1), ua = navigator.userAgent, phone = /Android/i.test(ua);
+  function fail() {
+    $('when').textContent = '링크를 읽지 못했어요';
+    $('movie').textContent = '디스코드 글의 링크를 다시 눌러 주세요.';
+  }
+  if (!/^[A-Za-z0-9_-]{20,4000}$/.test(code)) return fail();
+  if (phone) {
+    $('app').href = 'intent://open/' + code + '#Intent;scheme=stagewatch;package=com.sunzi.stagewatch;end';
+    $('app').hidden = false;
+    $('tip').textContent = '앱이 안 열리면 브라우저 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.';
+  } else {
+    $('tip').textContent = '좌석표는 무대인사 알리미가 깔린 안드로이드 폰에서 열 수 있어요.';
+  }
+  show().catch(function () { if (!phone) fail(); else $('when').textContent = '무대인사 알리미'; });
+  // 크롬이면 바로 열어 본다. 막히면 위의 단추를 누르면 된다
+  if (phone && /Chrome\//.test(ua) && !/; wv\)/.test(ua)) setTimeout(function () { location.href = $('app').href; }, 50);
+
+  async function show() {
+    var raw = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+    var text = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+    var f = text.split('\u001f');
+    if (f.length < 15 || f[0] !== '1' || !/^[0-2]$/.test(f[1]) || !/^\d{8}$/.test(f[3])) throw 0;
+    var d = new Date(+f[3].slice(0, 4), +f[3].slice(4, 6) - 1, +f[3].slice(6));
+    $('when').textContent = (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ') ' + f[4] + ' · ' + f[5];
+    $('movie').textContent = f[6] + ' · ' + ['CGV', '롯데시네마', '메가박스'][f[1]] + ' ' + f[12];
+    $('cast').textContent = f[14];
+    var host = ['cgv', 'lottecinema', 'megabox'][f[1]].replace('$', '') + '.co.kr', u = new URL(f[8]);
+    if (u.protocol === 'https:' && (u.hostname === host || u.hostname.endsWith('.' + host))) {
+      $('site').href = u.href;
+      $('site').hidden = false;
+    }
+  }
+})();
+</script>
+</body>
+</html>
