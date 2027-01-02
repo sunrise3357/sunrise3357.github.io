@@ -59,6 +59,8 @@ a{display:block;text-align:center;text-decoration:none;border-radius:16px;paddin
     $('when').textContent = (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ') ' + f[4] + ' · ' + f[5];
     $('movie').textContent = f[6] + ' · ' + ['CGV', '롯데시네마', '메가박스'][f[1]] + ' ' + f[12];
     $('cast').textContent = f[14];
+    // 빈자리 알림이고 10분이 안 됐으면 앱이 바로 예매 화면을 연다
+    if (/^[A-Z]{1,3}\d{1,3}(,[A-Z]{1,3}\d{1,3})*$/.test(f[15] || '') && Math.abs(Date.now() / 60000 - f[16]) <= 10) $('app').textContent = f[15].split(',').join(', ') + ' 바로 예매';
     var host = ['cgv', 'lottecinema', 'megabox'][f[1]].replace('$', '') + '.co.kr', u = new URL(f[8]);
     if (u.protocol === 'https:' && (u.hostname === host || u.hostname.endsWith('.' + host))) {
       $('site').href = u.href;
